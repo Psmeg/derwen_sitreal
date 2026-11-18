@@ -2052,7 +2052,8 @@
 
 :where([builder-data-element="filter"] > [builder-data-element="flex"] > [builder-data-element="search"]) {
   inline-size: auto;
-  flex: 1 1 16rem;
+  flex: 1 1 auto;
+  min-inline-size: min(16rem, 100%);
 }
 
 :where([builder-data-element="filter"] > [builder-data-element="div"]) {
@@ -2386,6 +2387,145 @@
   cursor: grabbing;
 }
 
+:where([builder-data-element="shop-grid"]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: var(--content-spacing, clamp(1rem, 0.824rem + 0.751vw, 1.5rem));
+}
+
+:where([builder-data-element="shop-card"]) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs, clamp(0.444rem, 0.366rem + 0.334vw, 0.667rem));
+}
+
+:where([builder-data-element="shop-card"] > img) {
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-m, 12px);
+}
+
+:where([builder-data-element="shop-card"] > :where(h1, h2, h3, h4, h5, h6)) {
+  margin: 0;
+}
+
+:where([builder-data-element="shop-card"] > :where(h1, h2, h3, h4, h5, h6) > a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+:where([builder-data-element="shop-card"] > :where(h1, h2, h3, h4, h5, h6) > a:hover) {
+  text-decoration: underline;
+}
+
+:where([builder-data-element="shop-card"] > :last-child) {
+  margin-block-start: auto;
+  align-self: flex-start;
+}
+
+:where([builder-data-element="shop-price"]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25em 0.6em;
+  margin: 0;
+}
+
+:where([builder-data-element="shop-price-now"]) {
+  font-weight: 600;
+}
+
+:where([builder-data-element="shop-price-was"]) {
+  color: color-mix(in srgb, currentColor 62%, transparent);
+}
+
+:where([builder-data-element="shop-price-terms"]) {
+  color: color-mix(in srgb, currentColor 62%, transparent);
+}
+
+:where([builder-data-element="shop-price-note"]) {
+  flex-basis: 100%;
+  font-size: var(--text-s, clamp(0.833rem, 0.81rem + 0.1vw, 0.9rem));
+  color: color-mix(in srgb, currentColor 62%, transparent);
+}
+
+:where([builder-data-element="shop-box"]) {
+  display: grid;
+  gap: var(--space-s, clamp(0.667rem, 0.549rem + 0.501vw, 1rem));
+  justify-items: start;
+}
+
+:where([builder-data-element="shop-buy"]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs, clamp(0.444rem, 0.366rem + 0.334vw, 0.667rem));
+}
+
+:where([builder-data-element="shop-buy"] > [builder-data-element="form-select-wrapper"]) {
+  flex: 1 1 100%;
+}
+
+:where([builder-data-element="shop-buy"] > [builder-data-element="form-input"][type="number"]) {
+  inline-size: 6rem;
+}
+
+:where([builder-data-element="shop-buy"] > button:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+:where([builder-data-element="shop-choose"]) {
+  color: var(--link-color, #374d3c);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  transition: color var(--transition, 200ms ease), text-decoration-color var(--transition, 200ms ease);
+}
+
+:where([builder-data-element="shop-choose"]:hover) {
+  color: var(--link-color-hover, #26362a);
+}
+
+:where([builder-data-element="shop-stock"]) {
+  font-size: var(--text-s, clamp(0.833rem, 0.81rem + 0.1vw, 0.9rem));
+  color: color-mix(in srgb, currentColor 62%, transparent);
+}
+
+:where([builder-data-element="shop-product"]) {
+  display: grid;
+  gap: var(--space-l, clamp(1.5rem, 1.236rem + 1.127vw, 2.25rem));
+  align-items: start;
+}
+
+:where([builder-data-element="shop-product"]:has(> [builder-data-element="shop-gallery"])) {
+  @media (min-width: 48rem) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+:where([builder-data-element="shop-gallery"]) {
+  display: grid;
+  gap: var(--space-s, clamp(0.667rem, 0.549rem + 0.501vw, 1rem));
+}
+
+:where([builder-data-element="shop-gallery"] > img) {
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--radius-m, 12px);
+}
+
+:where([builder-data-element="shop-details"]) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--content-spacing, clamp(1rem, 0.824rem + 0.751vw, 1.5rem));
+}
+
+:where([builder-data-element="shop-details"] > :where(h1, h2, h3)) {
+  margin: 0;
+}
+
 :where([data-overlay]) {
   padding: var(--space-m, clamp(1rem, 0.824rem + 0.751vw, 1.5rem));
   background: var(--base-100, #eff5f2);
@@ -2556,6 +2696,12 @@
 :where([data-overlay="drawer"]:popover-open) {
   @starting-style {
     translate: 100% 0;
+  }
+}
+
+:where([data-overlay]) {
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 

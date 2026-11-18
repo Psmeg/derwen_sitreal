@@ -680,10 +680,15 @@ function emdashRow(item, ctx) {
      entries they are, the way it does an old reference's. One that was not
      read is empty. */
   const linked = emdashIsObj(item && item._relations) ? item._relations : {};
+  /* …and, for a linked entry this source's rows do not hold, what EmDash
+     said about it where it is published (emdashRelations) */
+  const seenAll = emdashIsObj(item && item._relationSeen) ? item._relationSeen : {};
   for (const [k, r] of Object.entries(rel)) {
     if (!emdashIsObj(r)) continue;
     const ids = (Array.isArray(linked[k]) ? linked[k] : []).filter((x) => typeof x === 'string' && x);
-    out[EMDASH_OWN.has(k) ? k + '_field' : k] = r.many === false ? (ids[0] ?? '') : ids;
+    const seen = emdashIsObj(seenAll[k]) ? seenAll[k] : {};
+    const as = (id) => (emdashIsObj(seen[id]) ? { id, ...seen[id] } : id);
+    out[EMDASH_OWN.has(k) ? k + '_field' : k] = r.many === false ? (ids[0] ? as(ids[0]) : '') : ids.map(as);
   }
   const by = emdashIsObj(item && item.byline) ? item.byline : null;
   const slug = String((item && item.slug) ?? '');
@@ -731,21 +736,27 @@ function emdashRow(item, ctx) {
 }
 /** A reference to another entry of this source, as that entry — its id,
     slug, title and address here. One the rows do not hold (another
-    collection's) stays { id }. Run after the addresses are stamped. */
+    collection's) is what EmDash said about it where it is published —
+    { id, slug, title, collection, url: '' }, with no address here — and
+    { id } otherwise. Run after the addresses are stamped. */
 function emdashRefs(rows, ctx) {
   const fields = Object.entries((emdashIsObj(ctx) && ctx.fields) || {}).filter(([, t]) => t === 'reference').map(([k]) => (EMDASH_OWN.has(k) ? k + '_field' : k));
   if (!fields.length || !Array.isArray(rows)) return rows;
   const byId = new Map(rows.filter((r) => r && r.id).map((r) => [String(r.id), r]));
-  const one = (id) => {
-    const r = byId.get(String(id));
-    return r ? { id: r.id, slug: r.slug ?? '', title: r.title ?? r.slug ?? '', url: r.url ?? '' } : { id: String(id) };
+  const one = (x) => {
+    const id = typeof x === 'string' ? x : String(x.id);
+    const r = byId.get(id);
+    if (r) return { id: r.id, slug: r.slug ?? '', title: r.title ?? r.slug ?? '', url: r.url ?? '' };
+    if (typeof x === 'string') return { id };
+    return { id, slug: String(x.slug ?? ''), title: String(x.title || x.slug || ''), collection: String(x.collection ?? ''), url: '' };
   };
+  const held = (x) => (typeof x === 'string' && !!x) || (emdashIsObj(x) && typeof x.id === 'string' && !!x.id);
   return rows.map((r) => {
     if (!emdashIsObj(r)) return r;
     const out = { ...r };
     for (const k of fields) {
-      if (Array.isArray(r[k])) out[k] = r[k].filter((x) => typeof x === 'string' && x).map(one);
-      else if (typeof r[k] === 'string' && r[k]) out[k] = one(r[k]);
+      if (Array.isArray(r[k])) out[k] = r[k].filter(held).map(one);
+      else if (held(r[k])) out[k] = one(r[k]);
     }
     return out;
   });
@@ -785,6 +796,10 @@ async function emdashRelations(items, relations, ask) {
   let i = 0;
   let failures = 0;
   const mark = (it, slot, k, v) => { it[slot] = { ...(emdashIsObj(it[slot]) ? it[slot] : {}), [k]: v }; };
+  /* what each answer said about a linked entry: its slug, title (the
+     collection's title field) and collection — kept only once the entry is
+     known to be published, below */
+  const said = new Map();
   const one = async ([it, k, r]) => {
     mark(it, '_relations', k, []);
     if (failures >= 3) { mark(it, '_relationFailed', k, 'not asked after three requests failed'); return; }
@@ -798,7 +813,13 @@ async function emdashRelations(items, relations, ask) {
         if (!emdashIsObj(answer) || answer.success === false || !emdashIsObj(answer.data) || !Array.isArray(answer.data[end])) {
           throw new Error(emdashIsObj(answer) && emdashIsObj(answer.error) && answer.error.message ? String(answer.error.message) : 'the answer holds no list of linked entries');
         }
-        for (const x of answer.data[end]) if (emdashIsObj(x) && typeof x.id === 'string' && x.id) ids.push(x.id);
+        for (const x of answer.data[end]) {
+          if (!emdashIsObj(x) || typeof x.id !== 'string' || !x.id) continue;
+          ids.push(x.id);
+          if (!said.has(x.id) && typeof x.collection === 'string' && x.collection) {
+            said.set(x.id, { slug: typeof x.slug === 'string' ? x.slug : '', title: typeof x.title === 'string' ? x.title : '', collection: x.collection });
+          }
+        }
         cursor = typeof answer.data.nextCursor === 'string' ? answer.data.nextCursor : '';
         if (!cursor) break;
       }
@@ -810,6 +831,37 @@ async function emdashRelations(items, relations, ask) {
     }
   };
   await Promise.all(Array.from({ length: 6 }, async () => { while (i < jobs.length) await one(jobs[i++]); }));
+  /* A linked entry this source's rows do not hold — another collection's,
+     or one past the list — is asked for once, and its slug and title are
+     kept only where EmDash says it is published: a token that may read
+     drafts is answered with linked drafts too, and nothing of a draft may
+     reach a page. Its rows are published already (status=published), so
+     they are not asked. At most two hundred, six at a time; one that is not
+     answered stays { id }. */
+  const own = new Set((Array.isArray(items) ? items : []).filter((x) => emdashIsObj(x) && x.id).map((x) => String(x.id)));
+  const ask2 = [...said.keys()].filter((id) => !own.has(id)).slice(0, 200);
+  const published = new Set();
+  let j = 0;
+  let missed = 0;
+  const check = async (id) => {
+    if (missed >= 3) return;
+    try {
+      const answer = await ask('/content/' + encodeURIComponent(said.get(id).collection) + '/' + encodeURIComponent(id));
+      const item = emdashIsObj(answer) && emdashIsObj(answer.data) && emdashIsObj(answer.data.item) ? answer.data.item : null;
+      /* the slug and title are the references answer's, read off the
+         entry's own columns — what is live, a pending draft apart */
+      if (item && item.status === 'published') published.add(id);
+    } catch { missed += 1; }
+  };
+  await Promise.all(Array.from({ length: 6 }, async () => { while (j < ask2.length) await check(ask2[j++]); }));
+  if (published.size) {
+    for (const [it, k] of jobs) {
+      const ids = emdashIsObj(it._relations) && Array.isArray(it._relations[k]) ? it._relations[k] : [];
+      const seen = {};
+      for (const id of ids) if (published.has(id)) seen[id] = said.get(id);
+      if (Object.keys(seen).length) mark(it, '_relationSeen', k, seen);
+    }
+  }
   return items;
 }
 /** What the preview adds to the entries before they are shaped, in the

@@ -1146,6 +1146,162 @@
         "at": "link",
         "slugField": "slug"
       }
+    },
+    {
+      "id": "srcogz352j",
+      "name": "EmDash posts",
+      "slug": "emdash-posts-2",
+      "kind": "emdash",
+      "url": "https://emdash-new-mvd7.xc1.app/",
+      "cmsType": "posts",
+      "auth": "bearer",
+      "secretVar": "EMDASH_TOKEN",
+      "offline": "cache",
+      "fields": [
+        {
+          "key": "title",
+          "type": "text"
+        },
+        {
+          "key": "featured_image",
+          "type": "image"
+        },
+        {
+          "key": "featured_image_alt",
+          "type": "text"
+        },
+        {
+          "key": "featured_image_width",
+          "type": "number"
+        },
+        {
+          "key": "featured_image_height",
+          "type": "number"
+        },
+        {
+          "key": "content",
+          "type": "html"
+        },
+        {
+          "key": "excerpt",
+          "type": "text"
+        },
+        {
+          "key": "id",
+          "type": "text"
+        },
+        {
+          "key": "slug",
+          "type": "text"
+        },
+        {
+          "key": "publishedAt",
+          "type": "date"
+        },
+        {
+          "key": "updatedAt",
+          "type": "date"
+        },
+        {
+          "key": "createdAt",
+          "type": "date"
+        },
+        {
+          "key": "author",
+          "type": "text"
+        },
+        {
+          "key": "author_slug",
+          "type": "text"
+        },
+        {
+          "key": "author_bio",
+          "type": "text"
+        },
+        {
+          "key": "authors",
+          "type": "list"
+        },
+        {
+          "key": "locale",
+          "type": "text"
+        },
+        {
+          "key": "translationGroup",
+          "type": "text"
+        },
+        {
+          "key": "seo",
+          "type": "object"
+        },
+        {
+          "key": "seo.title",
+          "type": "text"
+        },
+        {
+          "key": "seo.description",
+          "type": "text"
+        },
+        {
+          "key": "seo.image",
+          "type": "text"
+        },
+        {
+          "key": "seo.canonical",
+          "type": "text"
+        },
+        {
+          "key": "seo.noIndex",
+          "type": "boolean"
+        },
+        {
+          "key": "link",
+          "type": "url"
+        },
+        {
+          "key": "meta_title",
+          "type": "text"
+        },
+        {
+          "key": "meta_description",
+          "type": "text"
+        },
+        {
+          "key": "meta_image",
+          "type": "image"
+        },
+        {
+          "key": "publishedAt_text",
+          "type": "text"
+        },
+        {
+          "key": "updatedAt_text",
+          "type": "text"
+        },
+        {
+          "key": "createdAt_text",
+          "type": "text"
+        }
+      ],
+      "cmsSchema": {
+        "pattern": "/posts/{slug}",
+        "fields": {
+          "title": "string",
+          "featured_image": "image",
+          "content": "portableText",
+          "excerpt": "text"
+        },
+        "taxonomies": [
+          {
+            "name": "category",
+            "label": "Categories"
+          },
+          {
+            "name": "tag",
+            "label": "Tags"
+          }
+        ]
+      }
     }
   ],
   "media": {
@@ -4752,7 +4908,8 @@
     "public/scripts/search.js": "3c49283192d0ee30",
     "src/components/sitereal/Image.astro": "ae0fdd096a0df7bf",
     "src/components/sitereal/RichText.astro": "bbda75e58291c7d0",
-    "src/data/sources/emdash-posts.js": "c76e21896385cb89",
+    "src/data/sources/emdash-posts-2.js": "86813425573141cb",
+    "src/data/sources/emdash-posts.js": "e42490120dc1c804",
     "src/data/team.json": "249743531822fbba",
     "src/layouts/MainLayout.astro": "3183983749a1c534",
     "src/layouts/Template404Layout.astro": "ae088b9e70092dc2",
@@ -4762,7 +4919,7 @@
     "src/pages/team-2.astro": "fc61a01bcba37399",
     "src/pages/team.astro": "130f6099ed635fbf",
     "src/pages/team/[...teamEntry].astro": "865786f482eb00b0",
-    "src/styles/generated/framework.css": "7b70540a4ad6d184",
+    "src/styles/generated/framework.css": "5ead942f9f1c9498",
     "src/styles/generated/global.css": "72f1eae6011cb286",
     "src/styles/generated/pages/_entry-srcdjot5sn.css": "abaf9dfc20fd93fa",
     "src/styles/generated/pages/_entry-srczgw0t2j.css": "338a17ff5894f4d9",

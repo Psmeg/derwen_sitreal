@@ -3941,7 +3941,7 @@
             },
             {
               "selector": ".hero__eyebrow",
-              "css": "display: flex;\nalign-items: center;\ngap: var(--space-s);\ncolor: var(--base-100);\n&::before {\n  inline-size: var(--space-xs);\n  block-size: var(--space-xs);\n  flex: 0 0 auto;\n  border-radius: 50%;\n  background: var(--accent);\n  content: \"\";\n}"
+              "css": "display: flex;\nalign-items: center;\ngap: var(--space-s);\ncolor: var(--base-100);"
             },
             {
               "selector": ".hero__copy",
@@ -4924,7 +4924,7 @@
     "src/styles/generated/global.css": "72f1eae6011cb286",
     "src/styles/generated/pages/_entry-srcdjot5sn.css": "abaf9dfc20fd93fa",
     "src/styles/generated/pages/_entry-srczgw0t2j.css": "338a17ff5894f4d9",
-    "src/styles/generated/pages/index.css": "b8b5fe2b8578a049",
+    "src/styles/generated/pages/index.css": "8b7830a8360c7ba0",
     "src/styles/generated/pages/search.css": "42d91936b902c139",
     "src/styles/generated/pages/team-2.css": "3c15a81a6c7c7ac2",
     "src/styles/generated/pages/team.css": "dae17ff04e386163",

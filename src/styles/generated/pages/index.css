@@ -38,14 +38,6 @@
   align-items: center;
   gap: var(--space-s);
   color: var(--base-100);
-  &::before {
-    inline-size: var(--space-xs);
-    block-size: var(--space-xs);
-    flex: 0 0 auto;
-    border-radius: 50%;
-    background: var(--accent);
-    content: "";
-  }
 }
 
 .hero__copy {

@@ -4911,6 +4911,7 @@
     "src/data/sources/emdash-posts-2.js": "86813425573141cb",
     "src/data/sources/emdash-posts.js": "e42490120dc1c804",
     "src/data/team.json": "249743531822fbba",
+    "src/db/index.ts": "3659301a07089820",
     "src/layouts/MainLayout.astro": "3183983749a1c534",
     "src/layouts/Template404Layout.astro": "ae088b9e70092dc2",
     "src/pages/[...emdashPosts].astro": "b1c4d8ee60d783bc",

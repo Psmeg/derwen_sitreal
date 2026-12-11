@@ -1254,6 +1254,70 @@
     }
   },
   "pages": {
+    "_entry-4lvda5xw": {
+      "route": "_entry-4lvda5xw",
+      "title": "{entry.data.title}",
+      "root": [
+        {
+          "id": "team-entry-section",
+          "tag": "section",
+          "attrs": {
+            "builder-data-element": "section"
+          },
+          "children": [
+            {
+              "id": "team-entry-container",
+              "tag": "div",
+              "attrs": {
+                "builder-data-element": "container"
+              },
+              "children": [
+                {
+                  "id": "team-entry-title",
+                  "tag": "h1",
+                  "attrs": {
+                    "builder-data-element": "heading"
+                  },
+                  "text": "{entry.data.title}",
+                  "classes": [
+                    "team-entry__title"
+                  ]
+                },
+                {
+                  "id": "team-entry-image",
+                  "tag": "img",
+                  "attrs": {
+                    "builder-data-element": "image",
+                    "src": "{entry.data.headshot}",
+                    "alt": "{entry.data.headshot_alt || entry.data.title}",
+                    "data-image-widths": "auto",
+                    "sizes": "100vw"
+                  },
+                  "classes": [
+                    "team-entry__image"
+                  ]
+                },
+                {
+                  "id": "team-entry-content",
+                  "tag": "div",
+                  "attrs": {
+                    "builder-data-element": "rich-text"
+                  },
+                  "html": "{entry.data.bio}",
+                  "classes": [
+                    "team-entry__content"
+                  ]
+                }
+              ]
+            }
+          ],
+          "classes": [
+            "team-entry"
+          ]
+        }
+      ],
+      "stylesheets": []
+    },
     "_entry-srcdjot5sn": {
       "route": "_entry-srcdjot5sn",
       "title": "{entry.meta_title}",
@@ -2458,9 +2522,10 @@
     },
     "index": {
       "route": "index",
-      "title": "Home",
+      "title": "Garden Design and Landscaping",
       "seo": {
-        "description": "Thoughtful garden design shaped around your home and the way you love to spend time outside."
+        "description": "Thoughtful garden design shaped around your home and the way you love to spend time outside.",
+        "ogImage": "/uploads/garden-path-editorial.png"
       },
       "js": "",
       "root": [
@@ -4380,12 +4445,19 @@
             }
           ]
         }
-      ]
+      ],
+      "seo": {
+        "description": "Search Derwen Landscape for garden design, planting and landscaping content.",
+        "noindex": true
+      }
     },
     "team": {
       "route": "team",
-      "title": "Team",
-      "seo": {},
+      "title": "Our Team",
+      "seo": {
+        "description": "Meet the people behind Derwen Landscape and the team who bring thoughtful garden designs and landscaping projects to life.",
+        "ogImage": "/uploads/garden-path-editorial.png"
+      },
       "js": "",
       "root": [
         {
@@ -4606,7 +4678,7 @@
     },
     "team-2": {
       "route": "team-2",
-      "title": "Team",
+      "title": "Meet the Team",
       "root": [
         {
           "id": "section-mvtqytes-9",
@@ -4818,7 +4890,12 @@
             }
           ]
         }
-      ]
+      ],
+      "seo": {
+        "description": "Meet the team behind Derwen Landscape and discover the people involved in our garden design and landscaping work.",
+        "ogImage": "/uploads/garden-path-editorial.png",
+        "noindex": true
+      }
     }
   },
   "emitted": {
@@ -4830,11 +4907,11 @@
     "src/components/SiterealRichText.astro": "13fa07f60d833279",
     "src/content.config.ts": "8adcba01ec098b01",
     "src/content/team/ashley-brooks.md": "e78a07e6b5b132ea",
-    "src/content/team/jeffrey-d.md": "a839b0c1929c51cd",
+    "src/content/team/jeffrey-d.md": "0a8ffffd495b5cab",
     "src/content/team/marcus-reed.md": "7b887cbff9cb6584",
     "src/content/team/nina-patel.md": "b6b0d377711c2fce",
     "src/content/team/olivia-hart.md": "052e503a549344b5",
-    "src/content/team/paul-charlton.md": "20cb15072bdb4f91",
+    "src/content/team/paul-charlton.md": "5dfffad36c353e82",
     "src/data/sources/emdash-posts-2.js": "47b56c5989bdb5e5",
     "src/data/sources/emdash-posts.js": "83b794d00441f232",
     "src/data/team.js": "cbc74b1df1c0165b",
@@ -4842,11 +4919,11 @@
     "src/layouts/Base.astro": "74eb466d85983de9",
     "src/layouts/NotFound.astro": "b5da293840b4c942",
     "src/pages/[...emdashPosts].astro": "5b7be11e938deff5",
-    "src/pages/index.astro": "ac3fecc785f0c13c",
-    "src/pages/search.astro": "689a5918d43c18e6",
-    "src/pages/team-2.astro": "4ad695beefcc86ef",
-    "src/pages/team.astro": "38e422239fbf0c63",
-    "src/pages/team/[...teamEntry].astro": "de27b43e527863b8",
+    "src/pages/index.astro": "df28827c60aa5e84",
+    "src/pages/search.astro": "7e257814a530c750",
+    "src/pages/team-2.astro": "64d41691531b6937",
+    "src/pages/team.astro": "418669a4691efb45",
+    "src/pages/team/[...teamEntry].astro": "4b67ed653e264646",
     "src/styles/generated/framework.css": "5ead942f9f1c9498",
     "src/styles/generated/global.css": "72f1eae6011cb286",
     "src/styles/generated/pages/_entry-srcdjot5sn.css": "abaf9dfc20fd93fa",

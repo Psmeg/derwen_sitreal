@@ -5,6 +5,7 @@ slug: "jeffrey-d"
 headshot: "/uploads/pexels-kooldark-33100431.jpg"
 headshot_focus: "51% 27%"
 department: "Finance"
+headshot_alt: "Portrait shown for Jeffrey D"
 created: "2026-10-29T16:53:48.325Z"
 order: 2000
 ---

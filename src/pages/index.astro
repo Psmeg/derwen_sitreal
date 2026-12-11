@@ -14,7 +14,7 @@ let emdashpostsEntries: Record<string, any>[] = [...(await emdashPosts())];
 emdashpostsEntries = emdashpostsEntries.slice().sort((a, b) => -1 * ((x, y) => typeof x === 'number' && typeof y === 'number' ? x - y : ((x) => x instanceof Date ? x.toISOString() : String(x ?? ''))(x).localeCompare(((x) => x instanceof Date ? x.toISOString() : String(x ?? ''))(y)))((a.data?.publishedAt ?? a.publishedAt), (b.data?.publishedAt ?? b.publishedAt)));
 emdashpostsEntries = emdashpostsEntries.slice(0, 3);
 ---
-<Base title="Home" description="Thoughtful garden design shaped around your home and the way you love to spend time outside." siteName="Derwen Landscape" lang="en">
+<Base title="Garden Design and Landscaping" description="Thoughtful garden design shaped around your home and the way you love to spend time outside." image="/uploads/garden-path-editorial.png" siteName="Derwen Landscape" lang="en">
   <Fragment slot="head">
     <link rel="icon" href="/favicon.svg?v=71b5bc0159" type="image/svg+xml" />
     <meta property="og:locale" content="en_US" />

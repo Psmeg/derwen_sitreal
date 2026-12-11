@@ -10,7 +10,7 @@ import { entries as teamEntriesData } from "../data/team.js";
 let teamEntries: Record<string, any>[] = teamEntriesData;
 teamEntries = teamEntries.slice().sort((a, b) => -1 * ((x, y) => typeof x === 'number' && typeof y === 'number' ? x - y : ((x) => x instanceof Date ? x.toISOString() : String(x ?? ''))(x).localeCompare(((x) => x instanceof Date ? x.toISOString() : String(x ?? ''))(y)))((a.data?.created ?? a.created), (b.data?.created ?? b.created)));
 ---
-<Base title="Team" siteName="Derwen Landscape" lang="en">
+<Base title="Meet the Team" description="Meet the team behind Derwen Landscape and discover the people involved in our garden design and landscaping work." image="/uploads/garden-path-editorial.png" noindex siteName="Derwen Landscape" lang="en">
   <Fragment slot="head">
     <link rel="icon" href="/favicon.svg?v=71b5bc0159" type="image/svg+xml" />
     <meta property="og:locale" content="en_US" />

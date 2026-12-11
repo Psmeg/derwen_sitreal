@@ -691,6 +691,35 @@
        an attribute — parked as data-result-<name> by the emitter — as text. A
        picture with no address takes its element with it, and a part a field
        left empty is taken out, so a row never shows an empty box. */
+    /* A row's values are text from the index, whatever wrote them: never set
+       on an attribute that runs or styles (on…, style, srcdoc, formaction),
+       and an address only where the scheme allowlist takes it (SAFE_URL_JS,
+       client-guard.ts): a link elsewhere goes nowhere, a picture is taken out. */
+    const safeUrl = (u) => {
+      if (typeof u !== 'string') return true;
+      const w = u.replace(/[\u0000-\x20\u007f]+/g, '');
+      const head = w.split(/[\/?#\\]/)[0];
+      if (head.indexOf('&') >= 0) return false;
+      const c = head.indexOf(':');
+      return c < 0 || /^(https?|mailto|tel)$/i.test(head.slice(0, c));
+    };
+    const URL_ATTR = /^(href|src|action|poster|cite|data|background|xlink:href|ping)$/;
+    function resultAttr(node, a, text, TOKEN) {
+      const parked = a.name.indexOf('data-result-') === 0;
+      if (!parked && a.value.indexOf('{') < 0) return;
+      const name = parked ? a.name.slice(12) : a.name;
+      const v = a.value.replace(TOKEN, (_, k) => (text[k] == null ? '' : String(text[k])));
+      if (parked) node.removeAttribute(a.name);
+      const low = name.toLowerCase();
+      if (/^on/.test(low) || low === 'style' || low === 'srcdoc' || low === 'formaction') { if (!parked) node.removeAttribute(a.name); return; }
+      if (name === 'src' && !v.trim()) { node.setAttribute('data-result-gone', ''); return; }
+      if (low === 'srcset' ? !v.split(',').every((x) => safeUrl(x.trim().split(/\s+/)[0] || '')) : URL_ATTR.test(low) && !safeUrl(v)) {
+        if (low === 'src' || low === 'srcset') node.setAttribute('data-result-gone', '');
+        else node.setAttribute(name, '#');
+        return;
+      }
+      node.setAttribute(name, v);
+    }
     function fillRow(d, titleHtml, excerptHtml, c) {
       const el = design.cloneNode(true);
       el.removeAttribute('hidden');
@@ -698,15 +727,7 @@
       const rich = { title: titleHtml, excerpt: excerptHtml };
       const TOKEN = /\{\s*result\.([a-z]+)\s*\}/g;
       for (const node of [el, ...el.querySelectorAll('*')]) {
-        for (const a of [...node.attributes]) {
-          const parked = a.name.indexOf('data-result-') === 0;
-          if (!parked && a.value.indexOf('{') < 0) continue;
-          const name = parked ? a.name.slice(12) : a.name;
-          const v = a.value.replace(TOKEN, (_, k) => (text[k] == null ? '' : String(text[k])));
-          if (parked) node.removeAttribute(a.name);
-          if (name === 'src' && !v.trim()) { node.setAttribute('data-result-gone', ''); continue; }
-          node.setAttribute(name, v);
-        }
+        for (const a of [...node.attributes]) resultAttr(node, a, text, TOKEN);
       }
       for (const gone of el.querySelectorAll('[data-result-gone]')) gone.remove();
       const texts = [];

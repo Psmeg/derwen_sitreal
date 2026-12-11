@@ -9,7 +9,9 @@ import type { ImageMetadata } from 'astro';
 const { html = '' } = Astro.props;
 const COMPONENTS: Record<string, (props: any) => any> = {  };
 const CONSENT = null;
-const images = import.meta.glob('../../../public/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}', { eager: true, import: 'default' }) as Record<string, ImageMetadata>;
+const images = import.meta.glob(['../../../public/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}', '../../assets/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}'], { eager: true, import: 'default' }) as Record<string, ImageMetadata>;
+/* the built address of a picture of the site's own the service does not resize */
+const addresses = import.meta.glob('../../assets/**/*.{svg,gif,SVG,GIF}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
 const SCAN_HEAD = /<(\/?)([a-zA-Z][^\t\n\f\r \/>]*)/y;
 const SCAN_GAP = /[\t\n\f\r \/]*/y;
@@ -202,15 +204,23 @@ const RESIZED = new Set(['src', 'srcset', 'sizes', 'width', 'height', 'alt', 'da
 /* A picture under public/ that the image service can resize: resized, with
    its intrinsic size written so the page does not jump while it loads. Its
    class, style, id and the rest stay as they were: a cover's picture is
-   placed behind the text by its class (wp-block-cover__image-background). */
+   placed behind the text by its class (wp-block-cover__image-background).
+   One of the site's own under src/assets is resized the same way, and one
+   that is not (an SVG, a GIF, the original asked for) gets the address the
+   build gave it: its own /src/assets/… is nothing on the built site. */
 async function picture(tag: string): Promise<string> {
   const src = attr(tag, 'src');
   if (!src || !src.startsWith('/') || src.startsWith('//')) return tag;
   let path = src.replace(/^\/+/, '');
   try { path = decodeURIComponent(path); } catch {}
-  const meta = images['../../../public/' + path];
+  const own = path.startsWith('src/assets/');
+  const meta = images[own ? '../../' + path.slice(4) : '../../../public/' + path];
   const res = attr(tag, 'data-resolution');
-  if (!meta || res === 'original') return tag.replace(/\sdata-resolution="[^"]*"/, '');
+  if (!meta || res === 'original') {
+    const plain = tag.replace(/\sdata-resolution="[^"]*"/, '');
+    const built = !own ? undefined : meta ? meta.src : addresses['../../' + path.slice(4)];
+    return built ? plain.replace(/(\ssrc\s*=\s*)(?:"[^"]*"|'[^']*'|[^\s>]+)/, ` src="${esc(built)}"`) : plain;
+  }
   const shown = Number(attr(tag, 'width')) || undefined;
   const n = Number(res);
   const img = await getImage(n > 0 ? { src: meta, width: n } : { src: meta, widths: [480, 768, 1200, 1600, 2000] });

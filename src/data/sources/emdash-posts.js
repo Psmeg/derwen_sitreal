@@ -948,7 +948,10 @@ const withDates = (rows, keys, locale, style) => {
     const out = { ...row };
     for (const key of keys) {
       const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(row[key] ?? ''));
-      if (m) out[key + '_text'] = format.format(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])));
+      if (!m) continue;
+      const d = new Date(0);
+      d.setUTCFullYear(+m[1], +m[2] - 1, +m[3]);
+      out[key + '_text'] = format.format(d);
     }
     return out;
   });

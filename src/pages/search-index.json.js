@@ -4,7 +4,7 @@
 // The entries of Team, EmDash CMS are asked for while the
 // site is built, so an entry published since is found without this file changing.
 // How a search matches is the config below — Settings → Search.
-import teamRows from "../data/team.json";
+import teamRows from "../data/team.js";
 import { emdashPosts } from "../data/sources/emdash-posts.js";
 
 export const prerender = true;

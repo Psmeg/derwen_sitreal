@@ -1,6 +1,6 @@
 {
   "format": "sitereal",
-  "version": 4,
+  "version": 15,
   "site": {
     "name": "Derwen Landscape",
     "lang": "en",
@@ -420,7 +420,7 @@
   "templates": [
     {
       "id": "tpl-muwmgdfe-1",
-      "name": "Main",
+      "name": "Base",
       "root": [
         {
           "id": "site-header",
@@ -773,6 +773,7 @@
     "forms": []
   },
   "snippets": [],
+  "files": "astro",
   "collections": {
     "collections": [
       {
@@ -870,97 +871,14 @@
           }
         ],
         "settings": {
-          "public": true,
           "queryable": true,
+          "public": true,
           "archive": true,
           "routeStyle": "folder",
-          "storageAuto": true,
-          "archivePage": "team-2"
+          "archivePage": "team-2",
+          "storage": "astro"
         },
-        "items": [
-          {
-            "id": "y3h4x3v7",
-            "status": "live",
-            "created": "2026-10-29T16:45:41.354Z",
-            "values": {
-              "title": "Paul Charlton",
-              "slug": "paul-charlton",
-              "f-04hfpnw": "/uploads/pexels-tiger-lily-7109090.jpg",
-              "f-04hfpnw:focus": "57% 16%",
-              "f-raf7zgk": "Management",
-              "f-wrgts8c": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam.</p>"
-            }
-          },
-          {
-            "id": "v8z8ppyo",
-            "status": "live",
-            "created": "2026-10-29T16:53:48.325Z",
-            "values": {
-              "title": "Jeffrey D",
-              "slug": "jeffrey-d",
-              "f-04hfpnw": "/uploads/pexels-kooldark-33100431.jpg",
-              "f-04hfpnw:focus": "51% 27%",
-              "f-raf7zgk": "Finance",
-              "f-wrgts8c": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam.</p>"
-            }
-          },
-          {
-            "id": "team-ashley-brooks",
-            "status": "live",
-            "created": "2026-10-29T17:10:00.000Z",
-            "values": {
-              "title": "Ashley Brooks",
-              "slug": "ashley-brooks",
-              "f-04hfpnw": "/uploads/pexels-team-774909.jpg",
-              "f-04hfpnw:alt": "Portrait of Ashley Brooks",
-              "f-04hfpnw:focus": "50% 20%",
-              "f-raf7zgk": "Sales",
-              "f-wrgts8c": "<p>Ashley helps clients shape practical garden plans and keeps each project moving from first conversation to finished space.</p>"
-            }
-          },
-          {
-            "id": "team-marcus-reed",
-            "status": "live",
-            "created": "2026-10-29T17:11:00.000Z",
-            "values": {
-              "title": "Marcus Reed",
-              "slug": "marcus-reed",
-              "f-04hfpnw": "/uploads/pexels-team-2379004.jpg",
-              "f-04hfpnw:alt": "Portrait of Marcus Reed",
-              "f-04hfpnw:focus": "50% 24%",
-              "f-raf7zgk": "Management",
-              "f-wrgts8c": "<p>Marcus oversees delivery across the studio, connecting thoughtful design with the careful planning every landscape deserves.</p>"
-            }
-          },
-          {
-            "id": "team-nina-patel",
-            "status": "live",
-            "created": "2026-10-29T17:12:00.000Z",
-            "values": {
-              "title": "Nina Patel",
-              "slug": "nina-patel",
-              "f-04hfpnw": "/uploads/pexels-team-3769021.jpg",
-              "f-04hfpnw:alt": "Portrait of Nina Patel",
-              "f-04hfpnw:focus": "50% 18%",
-              "f-raf7zgk": "Sales",
-              "f-wrgts8c": "<p>Nina brings a warm, considered approach to client relationships and helps turn early ideas into confident next steps.</p>"
-            }
-          },
-          {
-            "id": "team-olivia-hart",
-            "status": "live",
-            "created": "2026-10-29T17:13:00.000Z",
-            "values": {
-              "title": "Olivia Hart",
-              "slug": "olivia-hart",
-              "f-04hfpnw": "/uploads/pexels-team-5704720.jpg",
-              "f-04hfpnw:alt": "Portrait of Olivia Hart",
-              "f-04hfpnw:focus": "50% 24%",
-              "f-raf7zgk": "Finance",
-              "f-wrgts8c": "<p>Olivia keeps the numbers and details in good order, giving each garden project a steady foundation from planning through completion.</p>"
-            }
-          }
-        ]
+        "items": []
       }
     ],
     "taxonomies": []
@@ -4549,8 +4467,8 @@
                               "tag": "img",
                               "attrs": {
                                 "builder-data-element": "image",
-                                "src": "{team_member.headshot}",
-                                "alt": "{team_member.headshot_alt}",
+                                "src": "{team_member.data.headshot}",
+                                "alt": "{team_member.data.headshot_alt}",
                                 "data-image-widths": "auto",
                                 "sizes": "(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw",
                                 "loading": "lazy",
@@ -4577,7 +4495,7 @@
                                     "builder-data-element": "link",
                                     "href": "{team_member.url}"
                                   },
-                                  "text": "{team_member.title}",
+                                  "text": "{team_member.data.title}",
                                   "classes": [
                                     "team-archive__link",
                                     "clickable-link"
@@ -4590,7 +4508,7 @@
                               "classes": [
                                 "team-archive__department"
                               ],
-                              "text": "{team_member.department}",
+                              "text": "{team_member.data.department}",
                               "attrs": {
                                 "builder-data-element": "text"
                               },
@@ -4606,12 +4524,13 @@
                         }
                       ],
                       "loop": {
-                        "source": "collection",
+                        "source": "astro",
                         "collection": "4lvda5xw",
                         "itemName": "team_member",
                         "sortBy": "created",
                         "sortDir": "desc",
-                        "collectionSlug": "team"
+                        "collectionSlug": "team",
+                        "astroCollection": "team"
                       }
                     }
                   ],
@@ -4765,8 +4684,8 @@
                               "tag": "img",
                               "attrs": {
                                 "builder-data-element": "image",
-                                "src": "{item.headshot}",
-                                "alt": "{item.headshot_alt}",
+                                "src": "{item.data.headshot}",
+                                "alt": "{item.data.headshot_alt}",
                                 "data-image-widths": "auto",
                                 "sizes": "(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw",
                                 "loading": "lazy",
@@ -4793,7 +4712,7 @@
                                     "builder-data-element": "link",
                                     "href": "{item.url}"
                                   },
-                                  "text": "{item.title}",
+                                  "text": "{item.data.title}",
                                   "classes": [
                                     "team-archive__link",
                                     "clickable-link"
@@ -4806,7 +4725,7 @@
                               "classes": [
                                 "team-archive__department"
                               ],
-                              "text": "{item.department}",
+                              "text": "{item.data.department}",
                               "attrs": {
                                 "builder-data-element": "text"
                               },
@@ -4822,12 +4741,13 @@
                         }
                       ],
                       "loop": {
-                        "source": "collection",
+                        "source": "astro",
                         "collection": "4lvda5xw",
                         "collectionSlug": "team",
                         "itemName": "item",
                         "sortBy": "created",
-                        "sortDir": "desc"
+                        "sortDir": "desc",
+                        "astroCollection": "team"
                       }
                     }
                   ],
@@ -4906,20 +4826,27 @@
     "public/scripts/nav.js": "a72c00765ce02ef4",
     "public/scripts/popup.js": "2379da48cc60077d",
     "public/scripts/search.js": "d15675696e0897b9",
-    "src/components/sitereal/Image.astro": "56282a73809c439f",
-    "src/components/sitereal/RichText.astro": "d59c9e538a026aca",
+    "src/components/SiterealImage.astro": "5a86e99706fa5e59",
+    "src/components/SiterealRichText.astro": "13fa07f60d833279",
+    "src/content.config.ts": "8adcba01ec098b01",
+    "src/content/team/ashley-brooks.md": "e78a07e6b5b132ea",
+    "src/content/team/jeffrey-d.md": "a839b0c1929c51cd",
+    "src/content/team/marcus-reed.md": "7b887cbff9cb6584",
+    "src/content/team/nina-patel.md": "b6b0d377711c2fce",
+    "src/content/team/olivia-hart.md": "052e503a549344b5",
+    "src/content/team/paul-charlton.md": "20cb15072bdb4f91",
     "src/data/sources/emdash-posts-2.js": "47b56c5989bdb5e5",
     "src/data/sources/emdash-posts.js": "83b794d00441f232",
-    "src/data/team.json": "249743531822fbba",
+    "src/data/team.js": "cbc74b1df1c0165b",
     "src/db/index.ts": "3659301a07089820",
-    "src/layouts/MainLayout.astro": "3183983749a1c534",
-    "src/layouts/Template404Layout.astro": "ae088b9e70092dc2",
-    "src/pages/[...emdashPosts].astro": "6ab9c09a7d0711c7",
-    "src/pages/index.astro": "b19a3797ec58bbf8",
-    "src/pages/search.astro": "0dc9b779c9a9895b",
-    "src/pages/team-2.astro": "be98da3ec93b46b6",
-    "src/pages/team.astro": "d795d61f8059159e",
-    "src/pages/team/[...teamEntry].astro": "7072eef0f279548d",
+    "src/layouts/Base.astro": "74eb466d85983de9",
+    "src/layouts/NotFound.astro": "b5da293840b4c942",
+    "src/pages/[...emdashPosts].astro": "5b7be11e938deff5",
+    "src/pages/index.astro": "ac3fecc785f0c13c",
+    "src/pages/search.astro": "689a5918d43c18e6",
+    "src/pages/team-2.astro": "4ad695beefcc86ef",
+    "src/pages/team.astro": "38e422239fbf0c63",
+    "src/pages/team/[...teamEntry].astro": "de27b43e527863b8",
     "src/styles/generated/framework.css": "5ead942f9f1c9498",
     "src/styles/generated/global.css": "72f1eae6011cb286",
     "src/styles/generated/pages/_entry-srcdjot5sn.css": "abaf9dfc20fd93fa",
@@ -4928,6 +4855,7 @@
     "src/styles/generated/pages/search.css": "42d91936b902c139",
     "src/styles/generated/pages/team-2.css": "3c15a81a6c7c7ac2",
     "src/styles/generated/pages/team.css": "dae17ff04e386163",
-    "src/styles/generated/templates/tpl-muwmgdfe-1.css": "46cede259777f20e"
+    "src/styles/generated/reset.css": "0d701446b73740b0",
+    "src/styles/generated/templates/tpl-muwmgdfe-1.css": "ffb95354eef1508b"
   }
 }

@@ -6,7 +6,10 @@ const SCHEMA = {"dates":{"keys":["created"],"locale":"en","style":"long"},"label
 const entrySlugify = (s) => String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 /** The row's slug as the site spells it: the one it was given, else its title, else its id. */
 const entrySlugOf = (r, id) => String(r.slug ?? '').split('/').map(entrySlugify).filter(Boolean).join('/')
-  || entrySlugify(String(r.title ?? '')) || String(id);
+  || entrySlugify(String(r.title ?? '')) || entryAddressId(id);
+/** An id as an address: as it is, unless it climbs out of its folder (../../x). */
+const entryAddressId = (id) => (String(id).replace(/[\t\n\r]/g, '').replace(/%2e/gi, '.').replace(/%5c|%2f/gi, '/').split(/[/\\]/).some((p) => /^\.+$/.test(p.trim()))
+  ? String(id).split(/[/\\]/).map(entrySlugify).filter(Boolean).join('/') || 'entry' : String(id));
 
 /* ---- the entry files of a content type, read (sitereal) ---- */
 function entryFront(text, where) {

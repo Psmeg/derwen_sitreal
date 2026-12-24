@@ -110,6 +110,71 @@ function scanScheme(v = '') {
   return m ? m[1].toLowerCase() : '';
 }
 
+/** The elements scrub takes out with their text, up to their end tag (its
+    SCRUB_DROP, which sanitize:check holds this to): their text is skipped
+    here as there, so both read the same tags. */
+const CMS_FRAME_RAW = new Set(['script', 'style', 'object', 'noscript', 'template', 'textarea', 'title', 'xmp', 'noembed', 'noframes']);
+/** An attribute with another value, in the quotes it had. A quote in the
+    value is written as an address writes it, so the value ends where it did. */
+const scanWith = (a, value) => ({ ...a, value, whole: a.name + '=' + a.quote + String(value).split(a.quote).join(a.quote === '"' ? '%22' : '%27') + a.quote });
+/** The attributes of a tag as they are written back: each apart from the one
+    before it, whatever stood between them is gone, and none whose name
+    starts with '=', which would be the value of a bare name before it. */
+const scanWritten = (attrs, tail) => {
+  const kept = attrs.filter((a) => !a.key.startsWith('='));
+  const joins = tail.startsWith('/') && kept.length > 0 && !kept[kept.length - 1].quote;
+  return kept.map((a) => (/^[\t\n\f\r ]/.test(a.gap) ? '' : ' ') + a.gap + a.whole).join('') + (joins ? ' ' : '') + tail;
+};
+/** Markup with the attributes of some tags changed: change(tag) answers a
+    tag's attributes, or null to leave the tag as it is written. Read exactly
+    as scrub reads it, the same steps in the same order — a comment, a
+    doctype, the text of a raw text element and an iframe's own body skipped
+    as scrub skips them, and a tag cut off at the end stopping both — so
+    every tag scrub writes out is one looked at here. Where a raw text's end
+    tag is (or that it has none) is remembered, so markup of many unclosed
+    ones is read once, not once for each. With inside, a noscript's text is
+    gone through too: words to a page with scripts, markup to one without. */
+function scanTags(html, change, inside = false) {
+  const s = String(html);
+  const ends = new Map();
+  const rawEnd = (from, name) => {
+    const e = ends.get(name);
+    if (e && from >= e.from && (e.at < 0 || from <= e.at)) return e.at;
+    const at = scanRawEnd(s, from, name);
+    ends.set(name, { from, at });
+    return at;
+  };
+  let out = '';
+  let last = 0;
+  let i = 0;
+  while (i < s.length) {
+    const lt = s.indexOf('<', i);
+    if (lt < 0) break;
+    const t = scanTag(s, lt);
+    if (!t) {
+      const e = scanSkip(s, lt);
+      i = e < 0 ? lt + 1 : e;
+      continue;
+    }
+    const attrs = t.close ? null : change(t);
+    if (attrs) {
+      out += s.slice(last, lt) + '<' + t.written + scanWritten(attrs, t.tail) + (t.cut ? '' : '>');
+      last = t.end;
+    }
+    if (t.cut) break;
+    i = t.end;
+    const raw = CMS_FRAME_RAW.has(t.name);
+    if (t.close || (!raw && t.name !== 'iframe')) continue;
+    const e = rawEnd(i, t.name);
+    if (e < 0) continue;
+    if (inside && t.name === 'noscript') {
+      out += s.slice(last, i) + scanTags(s.slice(i, e), change, true);
+      last = e;
+    }
+    i = e;
+  }
+  return out + s.slice(last);
+}
 const CMS_FRAME_HOSTS = new Set(['www.youtube.com', 'youtube.com', 'www.youtube-nocookie.com', 'youtube-nocookie.com',
   'player.vimeo.com', 'www.dailymotion.com', 'geo.dailymotion.com', 'open.spotify.com', 'embed.spotify.com', 'w.soundcloud.com',
   'www.mixcloud.com', 'player-widget.mixcloud.com', 'embed.ted.com', 'www.kickstarter.com', 'e.issuu.com', 'www.scribd.com',
@@ -127,10 +192,6 @@ const cmsFrameOk = (src = '', own = '') => {
     return u.protocol === 'https:' && (CMS_FRAME_HOSTS.has(u.hostname) || (!!own && u.host === own));
   } catch { return false; }
 };
-/** The elements scrub takes out with their text, up to their end tag (its
-    SCRUB_DROP, which sanitize:check holds this to): their text is skipped
-    here as there, so both read the same tags. */
-const CMS_FRAME_RAW = new Set(['script', 'style', 'object', 'noscript', 'template', 'textarea', 'title', 'xmp', 'noembed', 'noframes']);
 /** Where the embeds held back came from, and how many, since a test last
     said so (cmsFramesSaid). */
 const CMS_FRAMES_HELD = new Map();
@@ -154,57 +215,19 @@ const cmsFramesSaid = () => {
   return [n + (n === 1 ? ' embed was' : ' embeds were') + ' held back, from ' + named
     + ': an iframe in a CMS’s content loads only from a player WordPress itself would embed, or the CMS’s own site, over https.'];
 };
-/** A CMS's markup with each iframe from anywhere else left without its src.
-    Read exactly as scrub reads it, the same steps in the same order — a
-    comment, a doctype, the text of a raw text element and an iframe's own
-    body skipped as scrub skips them, and a tag cut off at the end stopping
-    both — so every iframe scrub writes out is one looked at here. Where a
-    raw text's end tag is (or that it has none) is remembered, so markup of
-    many unclosed ones is read once, not once for each. */
+/** A CMS's markup with each iframe from anywhere else left without its src,
+    every one of them where it names two. A tag cut off at the end is dropped
+    by scrub and a browser alike, and loses its src all the same, in case
+    something is ever written after it. */
 function cmsFrames(html = '', own = '') {
   const s = String(html);
   if (!/<iframe/i.test(s)) return s;
-  const ends = new Map();
-  const rawEnd = (from = 0, name = '') => {
-    const e = ends.get(name);
-    if (e && from >= e.from && (e.at < 0 || from <= e.at)) return e.at;
-    const at = scanRawEnd(s, from, name);
-    ends.set(name, { from, at });
-    return at;
-  };
-  let out = '';
-  let last = 0;
-  let i = 0;
-  while (i < s.length) {
-    const lt = s.indexOf('<', i);
-    if (lt < 0) break;
-    const t = scanTag(s, lt);
-    if (!t) {
-      const e = scanSkip(s, lt);
-      i = e < 0 ? lt + 1 : e;
-      continue;
-    }
-    const frame = !t.close && t.name === 'iframe';
-    const bad = frame ? t.attrs.filter((a) => a.key === 'src' && !cmsFrameOk(a.bare ? '' : a.value, own)) : [];
-    if (bad.length) {
-      for (const a of bad) cmsFrameHeld(a.bare ? '' : a.value);
-      /* a tag cut off at the end is dropped by scrub and a browser alike, and
-         loses its src all the same, in case something is ever written after it */
-      out += s.slice(last, lt) + '<' + t.written + t.attrs.filter((a) => a.key !== 'src').map((a) => a.gap + a.whole).join('') + t.tail + (t.cut ? '' : '>');
-      last = t.end;
-    }
-    if (t.cut) break;
-    i = t.end;
-    if (CMS_FRAME_RAW.has(t.name)) {
-      const e = t.close ? -1 : rawEnd(i, t.name);
-      if (e >= 0) i = e;
-      continue;
-    }
-    if (!frame) continue;
-    const e = rawEnd(i, 'iframe');
-    if (e >= 0) i = e;
-  }
-  return out + s.slice(last);
+  return scanTags(s, (t) => {
+    if (t.name !== 'iframe') return null;
+    const bad = t.attrs.filter((a) => a.key === 'src' && !cmsFrameOk(a.bare ? '' : a.value, own));
+    for (const a of bad) cmsFrameHeld(a.bare ? '' : a.value);
+    return bad.length ? t.attrs.filter((a) => a.key !== 'src') : null;
+  });
 }
 
 /** A CMS's row with every string in it held to the embeds its content is
@@ -909,6 +932,14 @@ const emdashNotes = (items) => {
     .concat(cmsFramesSaid());
 };
 
+const RUNS = new RegExp('^[\0-\x20]*' + [...'javascript:'].join('[\t\n\r]*'), 'i');
+/** A value a browser would run as a link (javascript:…), made one it does not:
+    an invisible character before it, which an address cannot begin with. */
+const noScript = (v) => (typeof v === 'string' ? (RUNS.test(v) ? String.fromCharCode(0x2060) + v : v)
+  : Array.isArray(v) ? v.map(noScript)
+  : v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, noScript(x)]))
+  : v);
+
 const withDates = (rows, keys, locale, style) => {
   let format;
   try { format = new Intl.DateTimeFormat(locale || 'en', { dateStyle: style, timeZone: 'UTC' }); }
@@ -1030,5 +1061,5 @@ let asked = 0;
 export function emdashPosts2() {
   if (DEV && rows && Date.now() - asked > 2000) rows = undefined;
   if (!rows) asked = Date.now();
-  return (rows ??= (CHECK ? checked() : load().then(kept, lastRows)).catch(named));
+  return (rows ??= (CHECK ? checked() : load().then(kept, lastRows)).then(noScript).catch(named));
 }
